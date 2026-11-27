@@ -1,0 +1,2292 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>01｜LINE 系列貼圖去背切圖封裝工作台｜TONY STUDIO</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- JSZip CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+
+    /* 1. 透明棋盤格背景 */
+    .bg-checkerboard {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+        linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+
+    /* 2. LINE 經典聊天室藍底 (#8CABD9) */
+    .bg-line-chat {
+      background-color: #8CABD9;
+    }
+
+    /* 3. 深色模式背景 (#1E293B) */
+    .bg-line-dark {
+      background-color: #1E293B;
+    }
+
+    /* 自訂捲軸美化 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    /* 滑桿主題色 */
+    input[type="range"] {
+      accent-color: #4F46E5;
+    }
+
+    /* 吸色滴管游標 */
+    .cursor-eyedropper {
+      cursor: crosshair !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- =========================================================
+       頂部品牌導覽列 (Brand Logo & Header Navigation)
+  ========================================================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <!-- 左側：官方 TonyStudio LOGO 與標題 -->
+      <div class="flex items-center gap-3.5">
+        <a href="#" class="shrink-0 flex items-center focus:outline-none">
+          <img
+            src="https://firebasestorage.googleapis.com/v0/b/k16-tony-ai-wisdom-platform.firebasestorage.app/o/assets%2F6av64EOvvqQNAIoXqcPfHC5BBeF3%2F1785039560457_1.png?alt=media&token=19b27497-4101-4436-bc80-b299741b7984"
+            alt="TonyStudio Logo"
+            onerror="this.onerror=null;this.src='https://placehold.co/160x48/0f172a/ffffff?text=TONY+STUDIO';"
+            class="h-10 sm:h-12 w-auto object-contain rounded-lg"
+          />
+        </a>
+        <div class="border-l border-slate-200 pl-3.5">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-xl font-bold text-slate-900 tracking-tight">
+              01｜LINE 系列貼圖去背切圖封裝工作台
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              v2.1.0
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5 font-medium">
+            TONY STUDIO 貼圖架構師 v2.1.0 Free-Chat 專屬後製引擎
+          </p>
+        </div>
+      </div>
+
+      <!-- 右側：功能導覽按鈕組 -->
+      <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap self-end md:self-auto">
+        <a href="#creator-profile"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200/80 transition">
+          <i data-lucide="award" class="w-4 h-4 text-amber-600"></i>
+          關於 TONY 顧問
+        </a>
+        <button id="btnOpenPromptModal" type="button"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition">
+          <i data-lucide="terminal" class="w-4 h-4"></i>
+          複製 Gemini 免費版生圖指令
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       主工作台內容區 (Main Sticker Studio Workspace)
+  ========================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-12">
+
+    <div>
+      <!-- 頂部四步工作流程提示條 -->
+      <div class="mb-6 bg-white rounded-2xl border border-slate-200 p-3.5 sm:px-5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3.5 text-xs sm:text-sm text-slate-600">
+          <span class="inline-flex items-center gap-1.5 font-semibold text-indigo-700">
+            <span class="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 inline-flex items-center justify-center text-xs font-bold">1</span>
+            複製指令至 Gemini 生出 #D9D9D9 淺灰底八格圖
+          </span>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 hidden sm:inline"></i>
+          <span class="inline-flex items-center gap-1.5 font-semibold text-slate-700">
+            <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-700 inline-flex items-center justify-center text-xs font-bold">2</span>
+            智慧洪水去背＆純白邊框保護鎖
+          </span>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 hidden sm:inline"></i>
+          <span class="inline-flex items-center gap-1.5 font-semibold text-slate-700">
+            <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-700 inline-flex items-center justify-center text-xs font-bold">3</span>
+            LINE 藍底驗收＆單格孔洞精修
+          </span>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 hidden sm:inline"></i>
+          <span class="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
+            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 inline-flex items-center justify-center text-xs font-bold">4</span>
+            一鍵封裝 01~08.png (370×320) 標準 ZIP
+          </span>
+        </div>
+        <div class="text-xs text-slate-500 flex items-center gap-1.5 font-medium">
+          <i data-lucide="shield-check" class="w-4 h-4 text-emerald-500"></i>
+          100% 瀏覽器本地運算，隱私安全不外傳
+        </div>
+      </div>
+
+      <!-- 工作台雙欄網格 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- 左側控制面板 (4 欄) -->
+        <aside class="lg:col-span-4 space-y-5">
+
+          <!-- 區塊 1：匯入八格貼圖大圖與測試範本 -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="image-plus" class="w-5 h-5 text-indigo-600"></i>
+                1. 匯入 4×2 八格貼圖大圖
+              </h2>
+              <span id="sourceDimBadge" class="text-xs font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-600">尚未載入</span>
+            </div>
+
+            <!-- 拖曳與點擊上傳區 -->
+            <div id="dropZone"
+              class="border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50/70 hover:bg-indigo-50/40 rounded-2xl p-5 text-center cursor-pointer transition group">
+              <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" class="hidden" />
+              <div class="w-11 h-11 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto mb-2.5 group-hover:scale-105 transition">
+                <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+              </div>
+              <p class="text-sm font-semibold text-slate-800">
+                點擊選檔、拖曳圖片至此，或按 <kbd class="px-1.5 py-0.5 text-xs bg-white border border-slate-300 rounded shadow-sm">Ctrl+V</kbd> 貼上
+              </p>
+              <p class="text-xs text-slate-500 mt-1">支援 PNG / JPG / WebP（16:9 或 4×2 淺灰底八格貼圖大圖）</p>
+            </div>
+
+            <button id="btnLoadDemo" type="button"
+              class="mt-3 w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 flex items-center justify-center gap-2 transition">
+              <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
+              載入範例八格貼圖測試
+            </button>
+          </section>
+
+          <!-- 區塊 2：智慧洪水去背與純白邊框保護鎖 -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="wand-2" class="w-5 h-5 text-indigo-600"></i>
+                2. 智慧洪水去背＆白邊鎖
+              </h2>
+              <button id="btnAutoDetectBg" type="button"
+                class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 underline">
+                自動偵測角落底色
+              </button>
+            </div>
+
+            <!-- 目標背景色：自動偵測 + 手動調色盤 + 原圖吸管 -->
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <label class="relative cursor-pointer group shrink-0" title="點擊手動選擇背景顏色">
+                  <input type="color" id="inpBgColorPicker" value="#D9D9D9" class="sr-only" />
+                  <div id="bgColorSwatch" class="w-9 h-9 rounded-lg border-2 border-slate-300 group-hover:border-indigo-500 shadow-inner transition" style="background-color: #D9D9D9;"></div>
+                </label>
+                <div>
+                  <div class="text-xs font-semibold text-slate-700">目標背景色（點擊色塊可自訂）</div>
+                  <div id="bgColorHexText" class="text-xs font-mono text-slate-500">#D9D9D9 (角落自動取樣)</div>
+                </div>
+              </div>
+              <button id="btnEyedropper" type="button"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-indigo-50 hover:border-indigo-400 hover:text-indigo-700 transition shrink-0">
+                <i data-lucide="pipette" class="w-3.5 h-3.5"></i>
+                <span id="eyedropperBtnLabel">吸取底色</span>
+              </button>
+            </div>
+
+            <!-- 背景色差容許度滑桿 (5 ~ 80, 預設 28) -->
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-700">背景容許度 (Tolerance)</span>
+                <span id="valTolerance" class="font-mono text-indigo-600 font-bold">28</span>
+              </div>
+              <input type="range" id="rngTolerance" min="5" max="80" value="28" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-400">
+                <span>5 (嚴格保留相近色)</span>
+                <span>80 (強力清除漸層灰影)</span>
+              </div>
+            </div>
+
+            <!-- 純白邊框保護鎖 (White Outline Protection Lock) 開關 + 閾值滑桿 -->
+            <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="pr-2">
+                  <div class="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
+                    <i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-600"></i>
+                    純白邊框保護鎖 (White Protection Lock)
+                  </div>
+                  <div class="text-[11px] text-emerald-700 mt-0.5">嚴格保護貼紙純白外框、眼白與文字白邊不被侵蝕</div>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                  <input type="checkbox" id="chkWhiteShield" checked class="sr-only peer">
+                  <div class="w-10 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                </label>
+              </div>
+
+              <div id="whiteThresholdWrap" class="pt-1 border-t border-emerald-200/70">
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span class="text-emerald-900">白邊保護閾值 (R,G,B &gt; 閾值即鎖定)</span>
+                  <span id="valWhiteThreshold" class="font-mono text-emerald-700 font-bold">242</span>
+                </div>
+                <input type="range" id="rngWhiteThreshold" min="215" max="253" value="242" class="w-full" />
+              </div>
+            </div>
+
+            <!-- 柔化鋸齒邊緣開關 (Edge Feathering / Anti-aliasing Smoothing) -->
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="pr-2">
+                <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-600"></i>
+                  柔化鋸齒邊緣（消除交界灰暈毛邊）
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5">對白框外緣進行次像素抗鋸齒平滑與淨化處理</div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input type="checkbox" id="chkFeatherEdge" checked class="sr-only peer">
+                <div class="w-10 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+              </label>
+            </div>
+
+            <!-- 去背範圍模式 -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">洪水擴散範圍</label>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 text-xs font-semibold has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50/60 has-[:checked]:text-indigo-900">
+                  <input type="radio" name="removeMode" value="edge" checked class="accent-indigo-600" />
+                  <span>四邊連通洪水 (推薦)</span>
+                </label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 text-xs font-semibold has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50/60 has-[:checked]:text-indigo-900">
+                  <input type="radio" name="removeMode" value="global" class="accent-indigo-600" />
+                  <span>全域穿透孔洞</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 重新套用全局去背按鈕 -->
+            <button id="btnReapplyGlobal" type="button"
+              class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-white bg-slate-800 hover:bg-slate-900 shadow-sm flex items-center justify-center gap-2 transition">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              重新套用全局去背
+            </button>
+          </section>
+
+          <!-- 區塊 3：輸出規格與 4×2 切割留白參數 -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="layout-grid" class="w-5 h-5 text-indigo-600"></i>
+                3. 輸出規格與安全留白 (370×320)
+              </h2>
+              <button id="btnResetGrid" type="button" class="text-xs text-slate-500 hover:text-indigo-600 underline">重設邊界</button>
+            </div>
+
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 flex items-center justify-between">
+              <span>固定切格：<strong class="text-slate-800">4 欄 × 2 列 (01~08.png)</strong></span>
+              <span class="font-mono font-bold text-indigo-700">370 × 320 px RGBA</span>
+            </div>
+
+            <!-- 透明安全留白 (預設 12px, 官方規範至少 10px) -->
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-700">四周透明安全留白 (LINE 規範 ≥10px)</span>
+                <span id="valPadding" class="font-mono text-emerald-600 font-bold">12 px</span>
+              </div>
+              <input type="range" id="rngPadding" min="10" max="32" value="12" class="w-full" />
+            </div>
+
+            <!-- 原圖外圍內縮與偏移微調 -->
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-700">原圖外框內縮裁切 (Trim)</span>
+                <span id="valTrim" class="font-mono text-slate-600">0 px</span>
+              </div>
+              <input type="range" id="rngTrim" min="0" max="40" value="0" class="w-full" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span class="text-slate-700">水平微調 X</span>
+                  <span id="valOffsetX" class="font-mono text-slate-600">0 px</span>
+                </div>
+                <input type="range" id="rngOffsetX" min="-40" max="40" value="0" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span class="text-slate-700">垂直微調 Y</span>
+                  <span id="valOffsetY" class="font-mono text-slate-600">0 px</span>
+                </div>
+                <input type="range" id="rngOffsetY" min="-40" max="40" value="0" class="w-full" />
+              </div>
+            </div>
+          </section>
+
+          <!-- 區塊 4：標準 LINE 上架 ZIP 一鍵匯出 -->
+          <section class="bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 text-white rounded-2xl p-5 shadow-md space-y-4">
+            <div class="flex items-center gap-2">
+              <i data-lucide="package-check" class="w-5 h-5 text-emerald-400"></i>
+              <h2 class="text-base font-bold">4. 標準 LINE 上架封裝匯出</h2>
+            </div>
+
+            <p class="text-xs text-slate-300 leading-relaxed">
+              嚴格遵循上架規格：產生 <code class="text-emerald-300 font-mono">LINE_Stickers_370x320.zip</code>，根目錄<strong>僅含 <code class="text-emerald-300 font-mono">01.png</code> 至 <code class="text-emerald-300 font-mono">08.png</code></strong>（各張皆為 370×320 px 透明 RGBA PNG）。
+            </p>
+
+            <button id="btnDownloadZip" type="button" disabled
+              class="w-full py-3.5 px-4 rounded-xl font-bold text-xs sm:text-sm bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 disabled:text-slate-400 text-slate-950 shadow-lg shadow-emerald-950/40 flex items-center justify-center gap-2 transition">
+              <i data-lucide="download" class="w-5 h-5 shrink-0"></i>
+              <span>一鍵打包下載 LINE 上架 ZIP (01~08.png)</span>
+            </button>
+
+            <button id="btnDownloadSheetPng" type="button" disabled
+              class="w-full py-2.5 px-4 rounded-xl font-semibold text-xs text-slate-100 bg-white/10 hover:bg-white/20 border border-white/15 disabled:opacity-40 flex items-center justify-center gap-2 transition">
+              <i data-lucide="layout" class="w-4 h-4 text-indigo-300"></i>
+              <span>下載 4×2 透明去背總覽大圖 (1480×640 PNG)</span>
+            </button>
+          </section>
+
+        </aside>
+
+        <!-- 右側預覽與單格驗收區 (8 欄) -->
+        <div class="lg:col-span-8 space-y-6">
+
+          <!-- 原圖 4×2 切割網格預覽卡 -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="scan-line" class="w-5 h-5 text-indigo-600"></i>
+                  原始大圖 4 欄 × 2 列切割定位預覽
+                </h3>
+                <span id="eyedropperHintBadge" class="hidden text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 animate-pulse">
+                  請點擊下方原圖灰色背景處吸取基準色
+                </span>
+              </div>
+              <button id="btnToggleSourcePreview" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-800 flex items-center gap-1">
+                <span id="toggleSourceText">收合原圖</span>
+                <i data-lucide="chevron-up" class="w-4 h-4 transition-transform" id="toggleSourceIcon"></i>
+              </button>
+            </div>
+
+            <div id="sourcePreviewContainer" class="relative rounded-xl overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center min-h-[180px]">
+              <canvas id="sourceOverlayCanvas" class="max-w-full h-auto block"></canvas>
+              <div id="emptySourcePlaceholder" class="py-12 px-4 text-center">
+                <p class="text-sm font-semibold text-slate-500">尚未載入八格貼圖大圖</p>
+                <p class="text-xs text-slate-400 mt-1">請從左側拖曳圖片上傳，或點擊「載入範例八格貼圖測試」立即體驗</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 八格成品 LINE 聊天室預覽與檢驗區 -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>
+                    LINE 聊天室實境預覽與八格成品驗收
+                  </h3>
+                  <span id="qaPassBadge" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                    8/8 規格驗收通過 (370×320)
+                  </span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">
+                  點擊任一貼圖卡片或「單格孔洞精修」，即可用<strong>魔術棒點選叉腰手臂或文字圈內的封閉灰底孔洞</strong>瞬間透明化！
+                </p>
+              </div>
+
+              <!-- 3 種預覽底色切換器 -->
+              <div class="flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-xl self-start sm:self-auto shrink-0">
+                <button type="button" data-bg="bg-checkerboard"
+                  class="preview-bg-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+                  <span class="w-3.5 h-3.5 rounded border border-slate-300 bg-checkerboard inline-block"></span>
+                  透明棋盤格
+                </button>
+                <button type="button" data-bg="bg-line-chat"
+                  class="preview-bg-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition flex items-center gap-1.5">
+                  <span class="w-3.5 h-3.5 rounded border border-slate-300 bg-[#8CABD9] inline-block"></span>
+                  LINE 藍底
+                </button>
+                <button type="button" data-bg="bg-line-dark"
+                  class="preview-bg-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+                  <span class="w-3.5 h-3.5 rounded border border-slate-600 bg-[#1E293B] inline-block"></span>
+                  深色模式
+                </button>
+              </div>
+            </div>
+
+            <!-- 01.png ~ 08.png 八格卡片列表 -->
+            <div id="stickersGrid" class="mt-5 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+              <!-- 由 JavaScript 動態渲染 8 張貼圖驗收卡 -->
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         平台創作者簡介區塊 (Platform Creator TONY Consultant Profile)
+    ========================================================== -->
+    <section id="creator-profile" class="scroll-mt-24 pt-4">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-md overflow-hidden">
+        <!-- 頂部高階顧問識別橫幅 -->
+        <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 px-6 sm:px-10 py-8 sm:py-10 text-white relative overflow-hidden">
+          <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-indigo-500/15 blur-2xl pointer-events-none"></div>
+          <div class="absolute left-1/3 -bottom-20 w-72 h-72 rounded-full bg-amber-500/10 blur-3xl pointer-events-none"></div>
+
+          <div class="relative z-10 flex flex-col md:flex-row items-center md:items-center gap-6 sm:gap-8">
+            <!-- TONY 顧問頭像 -->
+            <div class="shrink-0 relative">
+              <div class="w-32 h-32 sm:w-36 sm:h-36 rounded-2xl p-1 bg-gradient-to-br from-amber-400 via-indigo-400 to-emerald-400 shadow-xl">
+                <img
+                  src="https://firebasestorage.googleapis.com/v0/b/k16-tony-ai-wisdom-platform.firebasestorage.app/o/assets%2F6av64EOvvqQNAIoXqcPfHC5BBeF3%2F1787580326393_ChatGPT%20Image%202026%E5%B9%B46%E6%9C%8819%E6%97%A5%20%E4%B8%8A%E5%8D%8811_16_14.png?alt=media&token=3c85de41-f36f-46e5-a97a-7bc7eb83a027"
+                  alt="TONY 楊文澤 老師"
+                  onerror="this.onerror=null;this.src='https://placehold.co/320x320/1e293b/fbbf24?text=TONY';"
+                  class="w-full h-full object-cover rounded-xl bg-slate-800"
+                />
+              </div>
+            </div>
+
+            <!-- 姓名與三大核心定位標籤 -->
+            <div class="text-center md:text-left space-y-3">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-amber-300 text-xs font-semibold tracking-wide">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                平台創作者簡介｜About the Creator
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white">
+                TONY 楊文澤 老師
+              </h2>
+              <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 pt-0.5">
+                <span class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-500/25 text-indigo-100 border border-indigo-400/30">
+                  資深數位行銷科技顧問
+                </span>
+                <span class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+                  生成式 AI 創作者
+                </span>
+                <span class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/30">
+                  創業導師
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 四大資歷結構卡片區 -->
+        <div class="p-6 sm:p-10 bg-slate-50/70 grid grid-cols-1 md:grid-cols-2 gap-6">
+
+          <!-- 卡片 1：現職 Current -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center gap-2.5 pb-3.5 mb-4 border-b border-slate-100">
+              <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                <i data-lucide="briefcase" class="w-5 h-5"></i>
+              </div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">現職 Current</h3>
+            </div>
+            <ul class="space-y-2.5 text-sm text-slate-700 leading-relaxed">
+              <li class="flex items-start gap-2.5">
+                <span class="text-indigo-600 font-bold mt-0.5">▪</span>
+                <span class="font-medium">龍華科大 數位行銷講師</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-indigo-600 font-bold mt-0.5">▪</span>
+                <span class="font-medium">智策慧 品牌行銷科技顧問</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- 卡片 2：經歷 Experience -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center gap-2.5 pb-3.5 mb-4 border-b border-slate-100">
+              <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                <i data-lucide="building-2" class="w-5 h-5"></i>
+              </div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">經歷 Experience</h3>
+            </div>
+            <ul class="space-y-2.5 text-sm text-slate-700 leading-relaxed">
+              <li class="flex items-start gap-2.5">
+                <span class="text-amber-600 font-bold mt-0.5">▪</span>
+                <span class="font-medium">脈動心聯股份有限公司 創辦人暨執行長</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-slate-400 font-bold mt-0.5">-</span>
+                <span>宏碁集團建碁 AOPEN 整合營銷處處長 / 全球品牌行銷總監 / 企業發言人</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-slate-400 font-bold mt-0.5">-</span>
+                <span>台灣數位看板多媒體聯盟 (DSMA) 副會長</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- 卡片 3：學歷 Education -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center gap-2.5 pb-3.5 mb-4 border-b border-slate-100">
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+              </div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">學歷 Education</h3>
+            </div>
+            <ul class="space-y-2.5 text-sm text-slate-700 leading-relaxed">
+              <li class="flex items-start gap-2.5">
+                <span class="text-slate-400 font-bold mt-0.5">-</span>
+                <span>台大 EMBA 商學組</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-slate-400 font-bold mt-0.5">-</span>
+                <span>美國 Arizona State University 互動多媒體設計</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-emerald-600 font-bold mt-0.5">▪</span>
+                <span class="font-medium">北科大 工業設計</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- 卡片 4：專家授課經歷 -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm hover:shadow-md transition">
+            <div class="flex items-center gap-2.5 pb-3.5 mb-4 border-b border-slate-100">
+              <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                <i data-lucide="presentation" class="w-5 h-5"></i>
+              </div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">專家授課經歷</h3>
+            </div>
+            <ul class="space-y-2 text-sm text-slate-700 leading-relaxed">
+              <li class="flex items-start gap-2.5">
+                <span class="text-purple-600 font-bold mt-0.5">▪</span>
+                <span class="font-medium">CPC 生產力中心 經營管理顧問師班 / 中小企業成長創價能量 講師</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-slate-400 font-bold mt-0.5">-</span>
+                <span>台大 EMBA / 長榮 EMBA / 北科大 / 政大 / 世新 業師</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-slate-400 font-bold mt-0.5">-</span>
+                <span>2021 MarTech 行銷科技行銷長認證班 講師</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-slate-400 font-bold mt-0.5">-</span>
+                <span>2021/2024/2025 T大使與產業尖兵 講師</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-slate-400 font-bold mt-0.5">-</span>
+                <span>2025-2026 新光人壽 AI 工具應用/AI指導員 企業內訓講師</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-slate-400 font-bold mt-0.5">-</span>
+                <span>2026 英業達 流程改造與AI協作 企業內訓講師</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-slate-400 font-bold mt-0.5">-</span>
+                <span>2026 國軍軍官管理課程 培訓講師</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-slate-400 font-bold mt-0.5">-</span>
+                <span>2026 公寓大廈管理商業同業公會 AI產業應用 企業講師</span>
+              </li>
+            </ul>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       底部版權宣言頁尾 (Bottom Copyright Footer)
+  ========================================================== -->
+  <footer class="mt-14 bg-slate-900 text-slate-300 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+        <img
+          src="https://firebasestorage.googleapis.com/v0/b/k16-tony-ai-wisdom-platform.firebasestorage.app/o/assets%2F6av64EOvvqQNAIoXqcPfHC5BBeF3%2F1785039560457_1.png?alt=media&token=19b27497-4101-4436-bc80-b299741b7984"
+          alt="TonyStudio Logo"
+          onerror="this.onerror=null;this.src='https://placehold.co/150x44/1e293b/ffffff?text=TONY+STUDIO';"
+          class="h-10 w-auto object-contain rounded bg-white/95 px-2 py-1"
+        />
+        <p class="text-xs sm:text-sm text-slate-300 font-medium tracking-wide">
+          © 2020 TonyStudio. 本學習平台由 TONY 楊文澤資深AI科技顧問設計. All Rights Reserved.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-4 text-xs text-slate-400">
+        <a href="https://creator.line.me/zh-hant/stickermaker/" target="_blank" rel="noopener noreferrer" class="hover:text-white underline transition">
+          LINE 拍貼官網
+        </a>
+        <span class="text-slate-700">|</span>
+        <a href="https://creator.line.me/zh-hant/guideline/sticker/" target="_blank" rel="noopener noreferrer" class="hover:text-white underline transition">
+          LINE 靜態貼圖製作準則
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       視窗 1：複製 Gemini 免費版生圖指令 Modal
+  ========================================================== -->
+  <div id="promptModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="terminal" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Gemini 免費版對話專用生圖指令（v2.1.0 Free-Chat 相容版）</h3>
+            <p class="text-xs text-slate-500">含 TONY 原創 Skill 共同工作契約、A/B/C 三模式、4×2 網格、#D9D9D9 淺灰底與純白裁切框</p>
+          </div>
+        </div>
+        <button id="btnClosePromptModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">啟動指令模式與主題（即時帶入尾端觸發句）</label>
+            <input type="text" id="inpPromptCommand" value="開始，B，辦公室職場日常"
+              class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              placeholder="例如：開始 或 開始，B，新年賀歲吉祥話" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">預設藝術風格</label>
+            <select id="selPromptStyle" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+              <option value="3D Pixar 皮克斯立體渲染質感（圓潤光影、生動表情）">3D Pixar 皮克斯立體質感（預設）</option>
+              <option value="2D 日系可愛手繪插畫風格（乾淨線條、賽璐珞上色）">2D 日系可愛插畫風</option>
+              <option value="Q版二頭身韓系文創貼圖風格（柔和色彩與粗線條）">Q版韓系文創貼圖風</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <textarea id="txtPromptContent" rows="13" readonly
+            class="w-full p-4 rounded-xl bg-slate-900 text-slate-100 font-mono text-xs leading-relaxed focus:outline-none"></textarea>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
+          <div class="font-bold flex items-center gap-1.5">
+            <i data-lucide="lightbulb" class="w-4 h-4 text-amber-600"></i>
+            免費版 Gemini 順暢生圖秘訣：
+          </div>
+          <p>1. 點擊下方「一鍵複製完整指令」貼入免費版 Gemini 對話框（若有角色照片請一併附加圖片上傳）。</p>
+          <p>2. 待 Gemini 產出 `#D9D9D9` 淺灰底八格貼圖後，下載原圖並拖曳回本工作台，即可自動保護白邊去背並匯出標準 ZIP！</p>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3">
+        <button id="btnClosePromptModal2" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-200/70">
+          關閉
+        </button>
+        <button id="btnCopyPrompt" type="button"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition">
+          <i data-lucide="copy" class="w-4 h-4"></i>
+          <span>一鍵複製完整指令</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       視窗 2：單格孔洞精修視窗 (Single-Panel Hole Refinement Modal)
+  ========================================================== -->
+  <div id="touchupModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-3 sm:p-6">
+    <div class="bg-white rounded-2xl max-w-4xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+      <!-- 頂部標題 -->
+      <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span id="touchupBadge" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-mono text-xs font-bold">01.png</span>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">單格孔洞精修視窗</h3>
+            <p class="text-xs text-slate-500">使用「魔術棒去孔洞」點擊叉腰內圈或文字封閉灰底即可瞬間透明（自動遵守純白邊框保護鎖）</p>
+          </div>
+        </div>
+        <button id="btnCloseTouchup" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- 精修工具列 -->
+      <div class="px-5 py-3 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-tool="wand"
+            class="touchup-tool-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition">
+            <i data-lucide="wand-sparkles" class="w-4 h-4"></i>
+            魔術棒去孔洞
+          </button>
+          <button type="button" data-tool="erase"
+            class="touchup-tool-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            <i data-lucide="eraser" class="w-4 h-4"></i>
+            橡皮擦修邊
+          </button>
+
+          <div id="brushSizeWrap" class="hidden items-center gap-2 pl-2 border-l border-slate-200 text-xs">
+            <span class="font-semibold text-slate-600">筆刷尺寸：</span>
+            <input type="range" id="rngBrushSize" min="3" max="45" value="14" class="w-24" />
+            <span id="valBrushSize" class="font-mono text-slate-700">14px</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnTouchupUndo" type="button"
+            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100 disabled:opacity-40 transition">
+            <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
+            復原步驟
+          </button>
+          <button id="btnTouchupReset" type="button"
+            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold border border-rose-200 text-rose-600 hover:bg-rose-50 transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            重置本張
+          </button>
+        </div>
+      </div>
+
+      <!-- 畫布互動區 + 右側 370×320 即時預覽 -->
+      <div class="p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-5 items-center bg-slate-50 flex-1">
+        <div class="md:col-span-8 flex flex-col items-center justify-center">
+          <div id="touchupCanvasWrap" class="rounded-2xl border-2 border-slate-300 shadow-inner overflow-hidden bg-line-chat flex items-center justify-center max-h-[52vh]">
+            <canvas id="touchupCanvas" class="max-w-full max-h-[50vh] cursor-crosshair block"></canvas>
+          </div>
+          <div class="mt-2.5 flex items-center gap-2 text-xs text-slate-500">
+            <span>檢視底色切換：</span>
+            <button type="button" data-tbg="bg-line-chat" class="tbg-btn px-2.5 py-0.5 rounded bg-[#8CABD9] text-slate-900 font-semibold">LINE 藍底</button>
+            <button type="button" data-tbg="bg-checkerboard" class="tbg-btn px-2.5 py-0.5 rounded border border-slate-300 bg-white text-slate-700">透明棋盤格</button>
+            <button type="button" data-tbg="bg-line-dark" class="tbg-btn px-2.5 py-0.5 rounded bg-[#1E293B] text-white">深色模式</button>
+          </div>
+        </div>
+
+        <div class="md:col-span-4 bg-white rounded-2xl border border-slate-200 p-4 space-y-3 shadow-sm">
+          <div class="text-xs font-bold text-slate-800 flex items-center justify-between">
+            <span>370 × 320 輸出預覽</span>
+            <span class="text-emerald-600 font-mono">RGBA PNG</span>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-line-chat p-2 flex items-center justify-center">
+            <canvas id="touchupResultPreview" width="370" height="320" class="w-full h-auto block"></canvas>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            儲存時會自動依非透明內容重新置中縮放至 <code class="font-mono text-slate-700">370×320 px</code> 並保留設定的安全留白。
+          </p>
+          <button id="btnSaveTouchup" type="button"
+            class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 shadow-sm">
+            <i data-lucide="check" class="w-4 h-4"></i>
+            儲存回列表
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全局 Toast 通知容器（嚴禁使用 alert） -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 01｜LINE 系列貼圖去背切圖封裝工作台 - 核心影像處理引擎
+    // =========================================================================
+
+    const STICKER_W = 370;
+    const STICKER_H = 320;
+    const COLS = 4;
+    const ROWS = 2;
+    const TOTAL_CELLS = COLS * ROWS;
+
+    // 狀態管理
+    const state = {
+      sourceCanvas: null,
+      sourceWidth: 0,
+      sourceHeight: 0,
+      bgColor: { r: 217, g: 217, b: 217 }, // 預設 #D9D9D9
+      bgSourceLabel: '角落自動取樣',
+      eyedropperActive: false,
+
+      // 智慧去背與白邊保護參數
+      removeMode: 'edge',       // 'edge' | 'global'
+      tolerance: 28,            // 5 ~ 80 (預設 28)
+      whiteShield: true,        // 純白邊框保護鎖
+      whiteThreshold: 242,      // 預設 R,G,B > 242 嚴格保護
+      featherEdge: true,        // 柔化鋸齒邊緣
+
+      // 切格與安全留白參數
+      padding: 12,              // 預設 12px (最小 10px)
+      outerTrim: 0,
+      offsetX: 0,
+      offsetY: 0,
+
+      // 預設以 LINE 經典藍底顯示，讓白邊效果一目了然
+      previewBgClass: 'bg-line-chat',
+      sourceCollapsed: false,
+
+      // 8 格貼圖資料
+      cells: Array.from({ length: TOTAL_CELLS }, () => ({
+        rawImageData: null,
+        baseMask: null,
+        workingMask: null,
+        savedOps: [],
+        finalCanvas: document.createElement('canvas'),
+        blob: null,
+        sizeKB: 0,
+        actualMargin: 12,
+        hasContent: false
+      })),
+
+      // 單格孔洞精修視窗暫存狀態
+      editingCellIndex: -1,
+      tempOps: [],
+      tempMask: null,
+      touchupTool: 'wand',      // 'wand' | 'erase'
+      brushSize: 14,
+      isDrawingTouchup: false
+    };
+
+    state.cells.forEach(cell => {
+      cell.finalCanvas.width = STICKER_W;
+      cell.finalCanvas.height = STICKER_H;
+    });
+
+    // DOM 節點參照
+    const els = {
+      dropZone: document.getElementById('dropZone'),
+      fileInput: document.getElementById('fileInput'),
+      btnLoadDemo: document.getElementById('btnLoadDemo'),
+      sourceDimBadge: document.getElementById('sourceDimBadge'),
+      inpBgColorPicker: document.getElementById('inpBgColorPicker'),
+      bgColorSwatch: document.getElementById('bgColorSwatch'),
+      bgColorHexText: document.getElementById('bgColorHexText'),
+      btnAutoDetectBg: document.getElementById('btnAutoDetectBg'),
+      btnEyedropper: document.getElementById('btnEyedropper'),
+      eyedropperBtnLabel: document.getElementById('eyedropperBtnLabel'),
+      eyedropperHintBadge: document.getElementById('eyedropperHintBadge'),
+      rngTolerance: document.getElementById('rngTolerance'),
+      valTolerance: document.getElementById('valTolerance'),
+      chkWhiteShield: document.getElementById('chkWhiteShield'),
+      whiteThresholdWrap: document.getElementById('whiteThresholdWrap'),
+      rngWhiteThreshold: document.getElementById('rngWhiteThreshold'),
+      valWhiteThreshold: document.getElementById('valWhiteThreshold'),
+      chkFeatherEdge: document.getElementById('chkFeatherEdge'),
+      btnReapplyGlobal: document.getElementById('btnReapplyGlobal'),
+      rngPadding: document.getElementById('rngPadding'),
+      valPadding: document.getElementById('valPadding'),
+      rngTrim: document.getElementById('rngTrim'),
+      valTrim: document.getElementById('valTrim'),
+      rngOffsetX: document.getElementById('rngOffsetX'),
+      valOffsetX: document.getElementById('valOffsetX'),
+      rngOffsetY: document.getElementById('rngOffsetY'),
+      valOffsetY: document.getElementById('valOffsetY'),
+      btnResetGrid: document.getElementById('btnResetGrid'),
+      btnDownloadZip: document.getElementById('btnDownloadZip'),
+      btnDownloadSheetPng: document.getElementById('btnDownloadSheetPng'),
+      sourceOverlayCanvas: document.getElementById('sourceOverlayCanvas'),
+      emptySourcePlaceholder: document.getElementById('emptySourcePlaceholder'),
+      sourcePreviewContainer: document.getElementById('sourcePreviewContainer'),
+      btnToggleSourcePreview: document.getElementById('btnToggleSourcePreview'),
+      toggleSourceText: document.getElementById('toggleSourceText'),
+      toggleSourceIcon: document.getElementById('toggleSourceIcon'),
+      stickersGrid: document.getElementById('stickersGrid'),
+      qaPassBadge: document.getElementById('qaPassBadge'),
+
+      // Prompt Modal
+      btnOpenPromptModal: document.getElementById('btnOpenPromptModal'),
+      promptModal: document.getElementById('promptModal'),
+      btnClosePromptModal: document.getElementById('btnClosePromptModal'),
+      btnClosePromptModal2: document.getElementById('btnClosePromptModal2'),
+      inpPromptCommand: document.getElementById('inpPromptCommand'),
+      selPromptStyle: document.getElementById('selPromptStyle'),
+      txtPromptContent: document.getElementById('txtPromptContent'),
+      btnCopyPrompt: document.getElementById('btnCopyPrompt'),
+
+      // Touchup Modal
+      touchupModal: document.getElementById('touchupModal'),
+      touchupBadge: document.getElementById('touchupBadge'),
+      btnCloseTouchup: document.getElementById('btnCloseTouchup'),
+      btnSaveTouchup: document.getElementById('btnSaveTouchup'),
+      touchupCanvasWrap: document.getElementById('touchupCanvasWrap'),
+      touchupCanvas: document.getElementById('touchupCanvas'),
+      touchupResultPreview: document.getElementById('touchupResultPreview'),
+      brushSizeWrap: document.getElementById('brushSizeWrap'),
+      rngBrushSize: document.getElementById('rngBrushSize'),
+      valBrushSize: document.getElementById('valBrushSize'),
+      btnTouchupUndo: document.getElementById('btnTouchupUndo'),
+      btnTouchupReset: document.getElementById('btnTouchupReset')
+    };
+
+    // -------------------------------------------------------------------------
+    // 工具函式：Toast 通知、色彩轉換與安全剪貼簿複製
+    // -------------------------------------------------------------------------
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colorMap = {
+        success: 'bg-slate-900 text-white border-emerald-500',
+        info: 'bg-indigo-950 text-white border-indigo-400',
+        warning: 'bg-amber-950 text-amber-100 border-amber-400'
+      };
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl border-l-4 text-xs sm:text-sm font-medium transition-all duration-300 ${colorMap[type] || colorMap.success}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function rgbToHex(r, g, b) {
+      return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('').toUpperCase();
+    }
+
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      if (clean.length !== 6) return { r: 217, g: 217, b: 217 };
+      return {
+        r: parseInt(clean.slice(0, 2), 16),
+        g: parseInt(clean.slice(2, 4), 16),
+        b: parseInt(clean.slice(4, 6), 16)
+      };
+    }
+
+    function copyTextSafe(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      let copied = false;
+      try {
+        copied = document.execCommand('copy');
+      } catch (e) {
+        copied = false;
+      }
+      document.body.removeChild(ta);
+      if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 初始化 8 張貼圖預覽卡片 (01.png ~ 08.png)
+    // -------------------------------------------------------------------------
+    function initStickerCardsDOM() {
+      els.stickersGrid.innerHTML = '';
+      for (let i = 0; i < TOTAL_CELLS; i++) {
+        const numStr = String(i + 1).padStart(2, '0');
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl border border-slate-200 bg-slate-50/70 overflow-hidden flex flex-col shadow-sm hover:shadow-md hover:border-indigo-300 transition';
+        card.innerHTML = `
+          <div class="px-3 py-2 bg-white border-b border-slate-200 flex items-center justify-between gap-1 text-xs">
+            <span class="font-mono font-bold text-slate-800">${numStr}.png</span>
+            <div class="flex items-center gap-1">
+              <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-mono text-[10px] font-semibold border border-indigo-200">370×320</span>
+              <span id="marginBadge-${i}" class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono text-[10px] font-semibold border border-emerald-200">留白12px</span>
+            </div>
+          </div>
+          <div id="previewBox-${i}" class="preview-box ${state.previewBgClass} p-3 flex items-center justify-center relative group cursor-pointer" data-idx="${i}" title="點擊開啟單格孔洞精修視窗">
+            <canvas id="cardCanvas-${i}" width="${STICKER_W}" height="${STICKER_H}" class="w-full h-auto block"></canvas>
+            <span id="sizeBadge-${i}" class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-slate-900/65 text-white font-mono text-[10px] backdrop-blur-sm">-- KB</span>
+            <div class="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/20 transition flex items-end justify-center p-2 opacity-0 group-hover:opacity-100">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 text-white text-[11px] font-semibold shadow flex items-center gap-1">
+                <i data-lucide="wand-sparkles" class="w-3 h-3 text-amber-300"></i>
+                單格孔洞精修
+              </span>
+            </div>
+          </div>
+          <div class="px-3 py-2 bg-white border-t border-slate-200 flex items-center justify-between gap-1.5">
+            <button type="button" class="btn-open-touchup inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition" data-idx="${i}">
+              <i data-lucide="wand-sparkles" class="w-3.5 h-3.5"></i>
+              <span>單格孔洞精修</span>
+              <span id="editCount-${i}" class="hidden text-[10px] px-1.5 rounded-full bg-indigo-100 text-indigo-700">已修</span>
+            </button>
+            <button type="button" class="btn-dl-single inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition" data-idx="${i}">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>下載單張 PNG</span>
+            </button>
+          </div>
+        `;
+        els.stickersGrid.appendChild(card);
+      }
+      lucide.createIcons();
+
+      document.querySelectorAll('.preview-box, .btn-open-touchup').forEach(el => {
+        el.addEventListener('click', (e) => {
+          const idx = parseInt(e.currentTarget.dataset.idx, 10);
+          openTouchupModal(idx);
+        });
+      });
+
+      document.querySelectorAll('.btn-dl-single').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = parseInt(e.currentTarget.dataset.idx, 10);
+          downloadSingleSticker(idx);
+        });
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 內建範例八格貼圖測試產生器 (1480×640, #D9D9D9 淺灰底 + 厚純白邊框 + 封閉灰底孔洞)
+    // 文案：恭喜發財、新年快樂、收到！、辛苦啦、讚啦！、忙碌中、OK！、晚安好夢
+    // -------------------------------------------------------------------------
+    function generateDemoStickerSheet() {
+      const W = 1480;
+      const H = 640;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      // 填滿標準 #D9D9D9 均勻淺灰底
+      ctx.fillStyle = '#D9D9D9';
+      ctx.fillRect(0, 0, W, H);
+
+      const demoStickers = [
+        { text: '恭喜發財', suit: '#DC2626', pop: '#FBBF24', expr: 'happy' },
+        { text: '新年快樂', suit: '#E11D48', pop: '#FDE047', expr: 'wink' },
+        { text: '收到！',   suit: '#4F46E5', pop: '#38BDF8', expr: 'salute' },
+        { text: '辛苦啦',   suit: '#0D9488', pop: '#FB923C', expr: 'warm' },
+        { text: '讚啦！',   suit: '#2563EB', pop: '#FACC15', expr: 'thumb' },
+        { text: '忙碌中',   suit: '#7C3AED', pop: '#F472B6', expr: 'busy' },
+        { text: 'OK！',     suit: '#059669', pop: '#A3E635', expr: 'ok' },
+        { text: '晚安好夢', suit: '#4338CA', pop: '#FDE68A', expr: 'sleep' }
+      ];
+
+      const cellW = W / COLS;
+      const cellH = H / ROWS;
+
+      demoStickers.forEach((item, idx) => {
+        const col = idx % COLS;
+        const row = Math.floor(idx / COLS);
+
+        const layer = document.createElement('canvas');
+        layer.width = cellW;
+        layer.height = cellH;
+        const lctx = layer.getContext('2d');
+
+        const lx = cellW / 2;
+        const ly = cellH / 2 + 20;
+
+        function drawPose(c, isWhiteBorder) {
+          c.save();
+          c.lineJoin = 'round';
+          c.lineCap = 'round';
+
+          if (isWhiteBorder) {
+            c.strokeStyle = '#FFFFFF';
+            c.fillStyle = '#FFFFFF';
+          }
+
+          // 雙手叉腰環（刻意創造封閉的 #D9D9D9 淺灰孔洞供使用者測試魔術棒！）
+          c.beginPath();
+          c.lineWidth = isWhiteBorder ? 38 : 16;
+          if (!isWhiteBorder) c.strokeStyle = item.suit;
+          c.moveTo(lx - 42, ly + 18);
+          c.quadraticCurveTo(lx - 98, ly + 36, lx - 46, ly + 68);
+          c.moveTo(lx + 42, ly + 18);
+          c.quadraticCurveTo(lx + 98, ly + 36, lx + 46, ly + 68);
+          c.stroke();
+
+          // 西裝/外套身體
+          c.beginPath();
+          c.ellipse(lx, ly + 46, 52, 42, 0, 0, Math.PI * 2);
+          if (isWhiteBorder) {
+            c.lineWidth = 26;
+            c.stroke();
+            c.fill();
+          } else {
+            c.fillStyle = item.suit;
+            c.fill();
+            // 純白襯衫領口（測試純白邊框保護鎖不會誤傷內部白色衣服）
+            c.beginPath();
+            c.moveTo(lx - 20, ly + 10);
+            c.lineTo(lx + 20, ly + 10);
+            c.lineTo(lx, ly + 52);
+            c.closePath();
+            c.fillStyle = '#FFFFFF';
+            c.fill();
+          }
+
+          // 頭部輪廓
+          c.beginPath();
+          c.arc(lx, ly - 24, 56, 0, Math.PI * 2);
+          if (isWhiteBorder) {
+            c.lineWidth = 26;
+            c.stroke();
+            c.fill();
+          } else {
+            c.fillStyle = '#FFE4D6';
+            c.fill();
+          }
+
+          // 俐落髮型
+          c.beginPath();
+          c.arc(lx, ly - 32, 58, Math.PI * 1.06, Math.PI * 1.94);
+          if (isWhiteBorder) {
+            c.lineWidth = 30;
+            c.stroke();
+          } else {
+            c.lineWidth = 15;
+            c.strokeStyle = '#1E293B';
+            c.stroke();
+          }
+
+          // 頂部繁體中文 POP 文字（外包純白厚貼紙框）
+          c.font = '900 38px "Noto Sans TC", sans-serif';
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          if (isWhiteBorder) {
+            c.lineWidth = 24;
+            c.strokeText(item.text, lx, ly - 108);
+          } else {
+            c.lineWidth = 7;
+            c.strokeStyle = '#0F172A';
+            c.strokeText(item.text, lx, ly - 108);
+            c.fillStyle = item.pop;
+            c.fillText(item.text, lx, ly - 108);
+          }
+
+          // 臉部細節、知性黑框眼鏡與純白眼白
+          if (!isWhiteBorder) {
+            // 純白眼白
+            c.fillStyle = '#FFFFFF';
+            c.beginPath();
+            c.arc(lx - 21, ly - 24, 13, 0, Math.PI * 2);
+            c.arc(lx + 21, ly - 24, 13, 0, Math.PI * 2);
+            c.fill();
+
+            // 鏡框
+            c.lineWidth = 3.2;
+            c.strokeStyle = '#0F172A';
+            c.strokeRect(lx - 37, ly - 38, 31, 26);
+            c.strokeRect(lx + 6, ly - 38, 31, 26);
+            c.beginPath();
+            c.moveTo(lx - 6, ly - 25);
+            c.lineTo(lx + 6, ly - 25);
+            c.stroke();
+
+            // 眼神與高光
+            if (item.expr === 'sleep') {
+              c.beginPath();
+              c.arc(lx - 21, ly - 24, 7, 0.1 * Math.PI, 0.9 * Math.PI);
+              c.moveTo(lx + 28, ly - 24);
+              c.arc(lx + 21, ly - 24, 7, 0.1 * Math.PI, 0.9 * Math.PI);
+              c.stroke();
+            } else {
+              c.fillStyle = '#0F172A';
+              c.beginPath();
+              c.arc(lx - 20, ly - 24, 6, 0, Math.PI * 2);
+              c.arc(lx + 20, ly - 24, 6, 0, Math.PI * 2);
+              c.fill();
+
+              c.fillStyle = '#FFFFFF';
+              c.beginPath();
+              c.arc(lx - 22, ly - 26, 2.3, 0, Math.PI * 2);
+              c.arc(lx + 18, ly - 26, 2.3, 0, Math.PI * 2);
+              c.fill();
+            }
+
+            // 好氣色腮紅
+            c.fillStyle = 'rgba(244, 63, 94, 0.32)';
+            c.beginPath();
+            c.ellipse(lx - 36, ly - 6, 8, 4.5, 0, 0, Math.PI * 2);
+            c.ellipse(lx + 36, ly - 6, 8, 4.5, 0, 0, Math.PI * 2);
+            c.fill();
+
+            // 笑容
+            c.strokeStyle = '#991B1B';
+            c.lineWidth = 3.5;
+            c.beginPath();
+            if (item.expr === 'sleep') {
+              c.arc(lx, ly - 3, 5, 0, Math.PI * 2);
+            } else {
+              c.arc(lx, ly - 8, 12, 0.15 * Math.PI, 0.85 * Math.PI);
+            }
+            c.stroke();
+          }
+
+          c.restore();
+        }
+
+        drawPose(lctx, true);
+        drawPose(lctx, false);
+
+        ctx.drawImage(layer, col * cellW, row * cellH);
+      });
+
+      loadSourceFromCanvas(canvas, true);
+      showToast('已載入範例八格貼圖（恭喜發財～晚安好夢）！可點卡片測試「單格孔洞精修」', 'info');
+    }
+
+    // -------------------------------------------------------------------------
+    // 載入原圖與自動偵測角落背景色
+    // -------------------------------------------------------------------------
+    function loadImageElement(img) {
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth || img.width;
+      c.height = img.naturalHeight || img.height;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      loadSourceFromCanvas(c, false);
+    }
+
+    function loadSourceFromCanvas(canvas, isDemo = false) {
+      state.sourceCanvas = canvas;
+      state.sourceWidth = canvas.width;
+      state.sourceHeight = canvas.height;
+
+      state.cells.forEach(cell => {
+        cell.savedOps = [];
+      });
+
+      els.sourceDimBadge.textContent = `${state.sourceWidth} × ${state.sourceHeight} px`;
+      els.emptySourcePlaceholder.classList.add('hidden');
+      els.sourceOverlayCanvas.classList.remove('hidden');
+      els.btnDownloadZip.disabled = false;
+      els.btnDownloadSheetPng.disabled = false;
+
+      autoSampleBackgroundColor();
+      processAllStickers(false);
+
+      if (!isDemo) {
+        showToast(`成功匯入八格貼圖 (${state.sourceWidth}×${state.sourceHeight})，已完成智慧保護白邊去背！`);
+      }
+    }
+
+    function autoSampleBackgroundColor() {
+      if (!state.sourceCanvas) return;
+      const ctx = state.sourceCanvas.getContext('2d');
+      const w = state.sourceWidth;
+      const h = state.sourceHeight;
+      const imgData = ctx.getImageData(0, 0, w, h).data;
+
+      const rList = [], gList = [], bList = [];
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const x0 = Math.floor((c * w) / COLS);
+          const y0 = Math.floor((r * h) / ROWS);
+          const cw = Math.floor(w / COLS);
+          const ch = Math.floor(h / ROWS);
+
+          const corners = [
+            [x0 + 4, y0 + 4],
+            [x0 + cw - 5, y0 + 4],
+            [x0 + 4, y0 + ch - 5],
+            [x0 + cw - 5, y0 + ch - 5]
+          ];
+          for (const [px, py] of corners) {
+            if (px >= 0 && px < w && py >= 0 && py < h) {
+              const p = (py * w + px) * 4;
+              if (imgData[p + 3] > 200) {
+                rList.push(imgData[p]);
+                gList.push(imgData[p + 1]);
+                bList.push(imgData[p + 2]);
+              }
+            }
+          }
+        }
+      }
+
+      if (rList.length > 0) {
+        rList.sort((a, b) => a - b);
+        gList.sort((a, b) => a - b);
+        bList.sort((a, b) => a - b);
+        const mid = Math.floor(rList.length / 2);
+        state.bgColor = { r: rList[mid], g: gList[mid], b: bList[mid] };
+        state.bgSourceLabel = '角落自動取樣';
+        updateBgColorUI();
+      }
+    }
+
+    function updateBgColorUI() {
+      const hex = rgbToHex(state.bgColor.r, state.bgColor.g, state.bgColor.b);
+      els.bgColorSwatch.style.backgroundColor = hex;
+      els.inpBgColorPicker.value = hex;
+      els.bgColorHexText.textContent = `${hex} (${state.bgSourceLabel})`;
+    }
+
+    // -------------------------------------------------------------------------
+    // 繪製原圖 4×2 切割虛線預覽
+    // -------------------------------------------------------------------------
+    function getActiveGridRect() {
+      const trim = state.outerTrim;
+      const x = trim + state.offsetX;
+      const y = trim + state.offsetY;
+      const w = Math.max(80, state.sourceWidth - trim * 2);
+      const h = Math.max(40, state.sourceHeight - trim * 2);
+      return { x, y, w, h };
+    }
+
+    function renderSourceOverlay() {
+      if (!state.sourceCanvas) return;
+      const canvas = els.sourceOverlayCanvas;
+      const w = state.sourceWidth;
+      const h = state.sourceHeight;
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#E2E8F0';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(state.sourceCanvas, 0, 0);
+
+      const rect = getActiveGridRect();
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.36)';
+      ctx.beginPath();
+      ctx.rect(0, 0, w, h);
+      ctx.rect(rect.x, rect.y, rect.w, rect.h);
+      ctx.fill('evenodd');
+
+      ctx.strokeStyle = '#F43F5E';
+      ctx.lineWidth = Math.max(2, Math.round(w / 500));
+      ctx.setLineDash([10, 8]);
+      ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
+
+      const cellW = rect.w / COLS;
+      const cellH = rect.h / ROWS;
+
+      for (let c = 1; c < COLS; c++) {
+        const x = rect.x + c * cellW;
+        ctx.beginPath();
+        ctx.moveTo(x, rect.y);
+        ctx.lineTo(x, rect.y + rect.h);
+        ctx.stroke();
+      }
+      for (let r = 1; r < ROWS; r++) {
+        const y = rect.y + r * cellH;
+        ctx.beginPath();
+        ctx.moveTo(rect.x, y);
+        ctx.lineTo(rect.x + rect.w, y);
+        ctx.stroke();
+      }
+
+      ctx.setLineDash([]);
+      const fontSize = Math.max(14, Math.round(w / 68));
+      ctx.font = `bold ${fontSize}px Inter, sans-serif`;
+      for (let i = 0; i < TOTAL_CELLS; i++) {
+        const col = i % COLS;
+        const row = Math.floor(i / COLS);
+        const bx = rect.x + col * cellW + 8;
+        const by = rect.y + row * cellH + 8;
+        const label = String(i + 1).padStart(2, '0');
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+        ctx.beginPath();
+        ctx.roundRect(bx, by, fontSize * 1.9, fontSize * 1.45, 6);
+        ctx.fill();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textBaseline = 'top';
+        ctx.fillText(label, bx + fontSize * 0.35, by + fontSize * 0.22);
+      }
+
+      ctx.restore();
+    }
+
+    // -------------------------------------------------------------------------
+    // 核心演算法：純白邊框保護鎖 + 洪水填充去背 + 柔化鋸齒邊緣
+    // -------------------------------------------------------------------------
+    function isProtectedWhitePixel(r, g, b) {
+      if (!state.whiteShield) return false;
+      const th = state.whiteThreshold;
+      // 若使用者圖片本身的背景就是極高亮度純白，且大於保護閾值，才放行以免無法去背
+      if (state.bgColor.r > th && state.bgColor.g > th && state.bgColor.b > th) {
+        return false;
+      }
+      const maxC = Math.max(r, g, b);
+      const minC = Math.min(r, g, b);
+      return r > th && g > th && b > th && (maxC - minC) <= 16;
+    }
+
+    function colorMatchesBg(r, g, b, targetR, targetG, targetB, maxDistSq) {
+      if (isProtectedWhitePixel(r, g, b)) return false;
+      const dr = r - targetR;
+      const dg = g - targetG;
+      const db = b - targetB;
+      return (dr * dr + dg * dg + db * db) <= maxDistSq;
+    }
+
+    function computeAutoAlphaMask(imageData) {
+      const w = imageData.width;
+      const h = imageData.height;
+      const data = imageData.data;
+      const total = w * h;
+      const mask = new Uint8Array(total);
+
+      for (let i = 0; i < total; i++) {
+        mask[i] = data[i * 4 + 3];
+      }
+
+      const tolScaled = state.tolerance * 1.75;
+      const maxDistSq = tolScaled * tolScaled;
+      const bgR = state.bgColor.r;
+      const bgG = state.bgColor.g;
+      const bgB = state.bgColor.b;
+
+      if (state.removeMode === 'global') {
+        for (let i = 0; i < total; i++) {
+          if (mask[i] === 0) continue;
+          const p = i * 4;
+          if (colorMatchesBg(data[p], data[p + 1], data[p + 2], bgR, bgG, bgB, maxDistSq)) {
+            mask[i] = 0;
+          }
+        }
+      } else {
+        // 四邊連通洪水填充 (4-Connected BFS Flood-Fill)
+        const visited = new Uint8Array(total);
+        const queue = new Int32Array(total);
+        let head = 0, tail = 0;
+
+        function tryPush(idx) {
+          if (visited[idx]) return;
+          visited[idx] = 1;
+          if (mask[idx] === 0) {
+            queue[tail++] = idx;
+            return;
+          }
+          const p = idx * 4;
+          if (colorMatchesBg(data[p], data[p + 1], data[p + 2], bgR, bgG, bgB, maxDistSq)) {
+            mask[idx] = 0;
+            queue[tail++] = idx;
+          }
+        }
+
+        for (let x = 0; x < w; x++) {
+          tryPush(x);
+          tryPush((h - 1) * w + x);
+        }
+        for (let y = 1; y < h - 1; y++) {
+          tryPush(y * w);
+          tryPush(y * w + (w - 1));
+        }
+
+        while (head < tail) {
+          const curr = queue[head++];
+          const cx = curr % w;
+          const cy = (curr - cx) / w;
+          if (cx > 0) tryPush(curr - 1);
+          if (cx < w - 1) tryPush(curr + 1);
+          if (cy > 0) tryPush(curr - w);
+          if (cy < h - 1) tryPush(curr + w);
+        }
+      }
+
+      // 柔化鋸齒邊緣與去除 1px 灰邊毛暈
+      if (state.featherEdge) {
+        const smoothed = new Uint8Array(mask);
+        for (let y = 1; y < h - 1; y++) {
+          const rowOff = y * w;
+          for (let x = 1; x < w - 1; x++) {
+            const idx = rowOff + x;
+            if (mask[idx] === 0) continue;
+
+            let zeroNeighbors = 0;
+            if (mask[idx - 1] === 0) zeroNeighbors++;
+            if (mask[idx + 1] === 0) zeroNeighbors++;
+            if (mask[idx - w] === 0) zeroNeighbors++;
+            if (mask[idx + w] === 0) zeroNeighbors++;
+
+            if (zeroNeighbors > 0) {
+              const p = idx * 4;
+              if (isProtectedWhitePixel(data[p], data[p + 1], data[p + 2])) {
+                // 純白貼紙邊框僅做輕柔抗鋸齒羽化，絕不吃掉白邊
+                smoothed[idx] = zeroNeighbors >= 3 ? 150 : 215;
+              } else {
+                // 非純白的灰邊殘留像素予以柔化剝除
+                smoothed[idx] = zeroNeighbors >= 2 ? 0 : 95;
+              }
+            }
+          }
+        }
+        return smoothed;
+      }
+
+      return mask;
+    }
+
+    function applyOpsToMask(rawImageData, baseMask, opsList) {
+      const w = rawImageData.width;
+      const h = rawImageData.height;
+      const data = rawImageData.data;
+      const mask = new Uint8Array(baseMask);
+
+      for (const op of opsList) {
+        if (op.type === 'wand') {
+          const sx = Math.floor(op.x);
+          const sy = Math.floor(op.y);
+          if (sx < 0 || sx >= w || sy < 0 || sy >= h) continue;
+
+          const startIdx = sy * w + sx;
+          const sp = startIdx * 4;
+          // 點擊處若本身就是受保護純白像素，則不誤刪白框
+          if (isProtectedWhitePixel(data[sp], data[sp + 1], data[sp + 2])) continue;
+
+          const targetR = data[sp];
+          const targetG = data[sp + 1];
+          const targetB = data[sp + 2];
+          const tolSq = (op.tol * 1.8) * (op.tol * 1.8);
+
+          const visited = new Uint8Array(w * h);
+          const queue = new Int32Array(w * h);
+          let head = 0, tail = 0;
+
+          visited[startIdx] = 1;
+          mask[startIdx] = 0;
+          queue[tail++] = startIdx;
+
+          while (head < tail) {
+            const curr = queue[head++];
+            const cx = curr % w;
+            const cy = (curr - cx) / w;
+
+            const neighbors = [];
+            if (cx > 0) neighbors.push(curr - 1);
+            if (cx < w - 1) neighbors.push(curr + 1);
+            if (cy > 0) neighbors.push(curr - w);
+            if (cy < h - 1) neighbors.push(curr + w);
+
+            for (const nIdx of neighbors) {
+              if (visited[nIdx]) continue;
+              visited[nIdx] = 1;
+              const np = nIdx * 4;
+              if (isProtectedWhitePixel(data[np], data[np + 1], data[np + 2])) continue;
+              const dr = data[np] - targetR;
+              const dg = data[np + 1] - targetG;
+              const db = data[np + 2] - targetB;
+              if (dr * dr + dg * dg + db * db <= tolSq) {
+                mask[nIdx] = 0;
+                queue[tail++] = nIdx;
+              }
+            }
+          }
+        } else if (op.type === 'erase') {
+          const rSq = op.radius * op.radius;
+          const radCeil = Math.ceil(op.radius);
+          for (const pt of op.points) {
+            const px = Math.round(pt.x);
+            const py = Math.round(pt.y);
+            const minY = Math.max(0, py - radCeil);
+            const maxY = Math.min(h - 1, py + radCeil);
+            const minX = Math.max(0, px - radCeil);
+            const maxX = Math.min(w - 1, px + radCeil);
+
+            for (let y = minY; y <= maxY; y++) {
+              const dy = y - py;
+              for (let x = minX; x <= maxX; x++) {
+                const dx = x - px;
+                if (dx * dx + dy * dy <= rSq) {
+                  mask[y * w + x] = 0;
+                }
+              }
+            }
+          }
+        }
+      }
+
+      return mask;
+    }
+
+    /**
+     * 將任意 mask 渲染成標準 370×320 置中貼圖畫布
+     */
+    function renderMaskTo370x320Canvas(rawImageData, mask, targetCanvas) {
+      const ctx = targetCanvas.getContext('2d');
+      ctx.clearRect(0, 0, STICKER_W, STICKER_H);
+      if (!rawImageData || !mask) return { hasContent: false, margin: state.padding };
+
+      const w = rawImageData.width;
+      const h = rawImageData.height;
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = w;
+      tempCanvas.height = h;
+      const tCtx = tempCanvas.getContext('2d');
+      const outImg = tCtx.createImageData(w, h);
+      const src = rawImageData.data;
+      const dst = outImg.data;
+
+      let minX = w, minY = h, maxX = -1, maxY = -1;
+
+      for (let y = 0; y < h; y++) {
+        const rowOff = y * w;
+        for (let x = 0; x < w; x++) {
+          const i = rowOff + x;
+          const a = mask[i];
+          const p = i * 4;
+          dst[p] = src[p];
+          dst[p + 1] = src[p + 1];
+          dst[p + 2] = src[p + 2];
+          dst[p + 3] = a;
+
+          // 針對柔化邊緣半透明像素進行色彩提亮淨化，防止暗灰邊
+          if (a > 0 && a < 225 && state.whiteShield) {
+            dst[p] = Math.min(255, src[p] + 30);
+            dst[p + 1] = Math.min(255, src[p + 1] + 30);
+            dst[p + 2] = Math.min(255, src[p + 2] + 30);
+          }
+
+          if (a > 12) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+
+      tCtx.putImageData(outImg, 0, 0);
+
+      if (maxX < minX || maxY < minY) {
+        return { hasContent: false, margin: state.padding };
+      }
+
+      const cw = maxX - minX + 1;
+      const ch = maxY - minY + 1;
+      const pad = Math.max(10, state.padding);
+      const maxDrawW = STICKER_W - pad * 2;
+      const maxDrawH = STICKER_H - pad * 2;
+
+      const scale = Math.min(maxDrawW / cw, maxDrawH / ch);
+      const dw = Math.round(cw * scale);
+      const dh = Math.round(ch * scale);
+      const dx = Math.round((STICKER_W - dw) / 2);
+      const dy = Math.round((STICKER_H - dh) / 2);
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(tempCanvas, minX, minY, cw, ch, dx, dy, dw, dh);
+
+      const minActualMargin = Math.min(dx, dy, STICKER_W - (dx + dw), STICKER_H - (dy + dh));
+      return { hasContent: true, margin: minActualMargin };
+    }
+
+    function updateStickerCardOutput(cellIndex) {
+      const cell = state.cells[cellIndex];
+      const res = renderMaskTo370x320Canvas(cell.rawImageData, cell.workingMask, cell.finalCanvas);
+      cell.hasContent = res.hasContent;
+      cell.actualMargin = res.margin;
+
+      const cardCanvas = document.getElementById(`cardCanvas-${cellIndex}`);
+      if (cardCanvas) {
+        const cCtx = cardCanvas.getContext('2d');
+        cCtx.clearRect(0, 0, STICKER_W, STICKER_H);
+        cCtx.drawImage(cell.finalCanvas, 0, 0);
+      }
+
+      const marginBadge = document.getElementById(`marginBadge-${cellIndex}`);
+      if (marginBadge) {
+        marginBadge.textContent = `留白≥${state.padding}px`;
+      }
+
+      const editBadge = document.getElementById(`editCount-${cellIndex}`);
+      if (editBadge) {
+        editBadge.classList.toggle('hidden', cell.savedOps.length === 0);
+      }
+
+      cell.finalCanvas.toBlob((blob) => {
+        if (!blob) return;
+        cell.blob = blob;
+        cell.sizeKB = Math.max(1, Math.round(blob.size / 1024));
+        const sizeBadge = document.getElementById(`sizeBadge-${cellIndex}`);
+        if (sizeBadge) {
+          sizeBadge.textContent = `${cell.sizeKB} KB`;
+        }
+        updateQAPassBanner();
+      }, 'image/png');
+    }
+
+    function updateQAPassBanner() {
+      const allValid = state.cells.every(c => c.hasContent && c.sizeKB > 0 && c.sizeKB < 1024);
+      els.qaPassBadge.classList.toggle('hidden', !allValid);
+    }
+
+    function processAllStickers(skipSlice = false) {
+      if (!state.sourceCanvas) return;
+
+      renderSourceOverlay();
+
+      if (!skipSlice) {
+        const rect = getActiveGridRect();
+        const cellW = Math.floor(rect.w / COLS);
+        const cellH = Math.floor(rect.h / ROWS);
+
+        for (let i = 0; i < TOTAL_CELLS; i++) {
+          const col = i % COLS;
+          const row = Math.floor(i / COLS);
+          const sx = Math.round(rect.x + col * cellW);
+          const sy = Math.round(rect.y + row * cellH);
+
+          const sliceCanvas = document.createElement('canvas');
+          sliceCanvas.width = cellW;
+          sliceCanvas.height = cellH;
+          const sCtx = sliceCanvas.getContext('2d');
+          sCtx.drawImage(state.sourceCanvas, sx, sy, cellW, cellH, 0, 0, cellW, cellH);
+
+          state.cells[i].rawImageData = sCtx.getImageData(0, 0, cellW, cellH);
+        }
+      }
+
+      for (let i = 0; i < TOTAL_CELLS; i++) {
+        const cell = state.cells[i];
+        cell.baseMask = computeAutoAlphaMask(cell.rawImageData);
+        cell.workingMask = applyOpsToMask(cell.rawImageData, cell.baseMask, cell.savedOps);
+        updateStickerCardOutput(i);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 單格孔洞精修視窗邏輯 (Magic Wand / Eraser / Undo / Reset / Save Changes)
+    // -------------------------------------------------------------------------
+    function openTouchupModal(idx) {
+      if (!state.sourceCanvas || !state.cells[idx].rawImageData) {
+        showToast('請先匯入八格貼圖或點擊「載入範例八格貼圖測試」', 'warning');
+        return;
+      }
+      state.editingCellIndex = idx;
+      // 複製目前已儲存的操作步驟至暫存區，支援取消或儲存回列表
+      state.tempOps = JSON.parse(JSON.stringify(state.cells[idx].savedOps));
+      els.touchupBadge.textContent = `${String(idx + 1).padStart(2, '0')}.png`;
+      els.touchupModal.classList.remove('hidden');
+      els.touchupModal.classList.add('flex');
+      refreshTouchupModalCanvas();
+    }
+
+    function closeTouchupModal() {
+      state.editingCellIndex = -1;
+      state.tempOps = [];
+      state.tempMask = null;
+      els.touchupModal.classList.add('hidden');
+      els.touchupModal.classList.remove('flex');
+    }
+
+    function saveTouchupChanges() {
+      const idx = state.editingCellIndex;
+      if (idx < 0) return;
+      const cell = state.cells[idx];
+      cell.savedOps = JSON.parse(JSON.stringify(state.tempOps));
+      cell.workingMask = applyOpsToMask(cell.rawImageData, cell.baseMask, cell.savedOps);
+      updateStickerCardOutput(idx);
+      const label = `${String(idx + 1).padStart(2, '0')}.png`;
+      closeTouchupModal();
+      showToast(`已儲存 ${label} 的孔洞精修變更！`);
+    }
+
+    function refreshTouchupModalCanvas() {
+      const idx = state.editingCellIndex;
+      if (idx < 0) return;
+      const cell = state.cells[idx];
+      const raw = cell.rawImageData;
+      state.tempMask = applyOpsToMask(raw, cell.baseMask, state.tempOps);
+
+      const tCanvas = els.touchupCanvas;
+      tCanvas.width = raw.width;
+      tCanvas.height = raw.height;
+      const tCtx = tCanvas.getContext('2d');
+      const imgData = tCtx.createImageData(raw.width, raw.height);
+
+      for (let i = 0; i < state.tempMask.length; i++) {
+        const p = i * 4;
+        imgData.data[p] = raw.data[p];
+        imgData.data[p + 1] = raw.data[p + 1];
+        imgData.data[p + 2] = raw.data[p + 2];
+        imgData.data[p + 3] = state.tempMask[i];
+      }
+      tCtx.putImageData(imgData, 0, 0);
+
+      renderMaskTo370x320Canvas(raw, state.tempMask, els.touchupResultPreview);
+      els.btnTouchupUndo.disabled = state.tempOps.length === 0;
+    }
+
+    function getCanvasPointerPos(canvas, evt) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      return {
+        x: ((clientX - rect.left) * canvas.width) / rect.width,
+        y: ((clientY - rect.top) * canvas.height) / rect.height
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // 下載單張貼圖、4×2 透明總覽大圖與標準 LINE_Stickers_370x320.zip
+    // -------------------------------------------------------------------------
+    function downloadSingleSticker(idx) {
+      const cell = state.cells[idx];
+      if (!cell || !cell.hasContent) {
+        showToast('此格目前尚無可匯出內容', 'warning');
+        return;
+      }
+      const fileName = `${String(idx + 1).padStart(2, '0')}.png`;
+      cell.finalCanvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`已下載 ${fileName} (370×320 RGBA PNG)`);
+      }, 'image/png');
+    }
+
+    function downloadTransparentSheetPng() {
+      if (!state.sourceCanvas) return;
+      const sheetW = STICKER_W * COLS; // 1480
+      const sheetH = STICKER_H * ROWS; // 640
+      const sheetCanvas = document.createElement('canvas');
+      sheetCanvas.width = sheetW;
+      sheetCanvas.height = sheetH;
+      const ctx = sheetCanvas.getContext('2d');
+
+      for (let i = 0; i < TOTAL_CELLS; i++) {
+        const col = i % COLS;
+        const row = Math.floor(i / COLS);
+        ctx.drawImage(state.cells[i].finalCanvas, col * STICKER_W, row * STICKER_H);
+      }
+
+      sheetCanvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'LINE_Stickers_4x2_Preview_1480x640.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1200);
+        showToast('已下載 4×2 透明去背總覽大圖 (1480×640 PNG)！');
+      }, 'image/png');
+    }
+
+    async function packageAndDownloadZip() {
+      if (!state.sourceCanvas) return;
+      els.btnDownloadZip.disabled = true;
+      const originalHtml = els.btnDownloadZip.innerHTML;
+      els.btnDownloadZip.innerHTML = `<span>正在驗證 370×320 並封裝 ZIP...</span>`;
+
+      try {
+        const zip = new JSZip();
+
+        // 嚴格僅在 ZIP 根目錄放入 01.png ~ 08.png (370×320 RGBA PNG)
+        for (let i = 0; i < TOTAL_CELLS; i++) {
+          const numStr = String(i + 1).padStart(2, '0');
+          const c = state.cells[i].finalCanvas;
+          const pngBlob = await new Promise(resolve => c.toBlob(resolve, 'image/png'));
+          zip.file(`${numStr}.png`, pngBlob);
+        }
+
+        const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+        const url = URL.createObjectURL(zipBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'LINE_Stickers_370x320.zip';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+        showToast('封裝成功！已下載 LINE_Stickers_370x320.zip（根目錄純淨 01.png~08.png）');
+      } catch (err) {
+        showToast('ZIP 封裝失敗，請重試一次', 'warning');
+      } finally {
+        els.btnDownloadZip.disabled = false;
+        els.btnDownloadZip.innerHTML = originalHtml;
+        lucide.createIcons();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 建構 Gemini 免費版相容生圖指令 (含 TONY 原創 Skill 共同工作契約與 A/B/C 模式)
+    // -------------------------------------------------------------------------
+    function buildFreeChatPromptText() {
+      const cmd = (els.inpPromptCommand.value || '開始，B，辦公室職場日常').trim();
+      const style = els.selPromptStyle.value;
+      return `請擔任「01｜LINE 系列貼圖架構師（v2.1.0 Free-Chat 相容版）」，嚴格依以下規範執行：
+
+## TONY 原創 Skill 共同工作契約
+原創設計與開發：TONY 楊文澤老師
+使用或引用本Skill及教材時，請保留創作者署名與版本資訊。除法令允許或另有書面授權外，不得移除署名、冒稱自行開發，或公開散布、轉售、轉授權原始套件與教材；另行開課、講師授課或商業使用原始套件與教材前，請取得創作者書面授權。
+
+## 啟動與 A / B / C 三模式規則
+每次啟動請先完整顯示上述「TONY 原創 Skill 共同工作契約」署名與授權聲明：
+- 若我單獨輸入「開始」：顯示聲明後，列出【A 引導模式】、【B 快速模式（直接輸入主題與文案）】、【C 專家模式（指定詳細技術參數）】供我選擇。
+- 若我已輸入明確主題（例如「開始，B，辦公室職場日常」）：顯示聲明後，未指定文案時自動依主題規劃 8 句超實用繁體中文貼圖短句，並立即呼叫圖像生成工具產出單張 4×2 八格貼圖大圖，不需逐一反覆確認預設值。
+
+## 生圖視覺與後製去背友善硬規格（極重要）
+1. 角色克隆與一致性：若有上傳參考照片，嚴格鎖定臉部五官、髮型、眼鏡與服飾特徵；若無上傳則依主題設計固定討喜主角，8 格必須維持高度一致的同一角色。
+2. 4 欄 × 2 列網格佈局：單張 16:9 橫式總表大圖（目標比例對應 1480×640），嚴格採「4 欄 × 2 列」整齊等分排列共 8 款貼圖。人物、POP 文字、道具與白框必須完整落在各自格內並保留安全間距，絕不跨格或裁切邊緣。
+3. 風格與 POP 字體：預設採用「${style}」，搭配色彩鮮明、筆畫清晰正確的繁體中文 POP 設計字體，文字與角色誇張生動的表情動作高度同步。
+4. 純白貼紙裁切外框＋#D9D9D9 均勻淺灰底（關鍵去背規格）：
+   - 每一格的角色、道具與 POP 文字整體外圍，必須加上「完整封閉且加粗的純白貼紙裁切邊框（Thick solid #FFFFFF die-cut sticker outline）」。
+   - 整張大圖背景統一採用「均勻單一淺灰底（Solid flat #D9D9D9 light gray background）」以凸顯純白外框；嚴禁繪製灰白棋盤格紋或複雜漸層背景。
+
+## 交付格式
+直接生成 4 欄 × 2 列八格貼圖大圖，並附上上排左至右（01～04）、下排左至右（05～08）的對應文案清單，方便下載原圖後匯入「TONY STUDIO 貼圖去背切圖封裝工作台」輸出 370×320 透明 PNG 與上架 ZIP。
+
+現在請啟動，我的指令是：${cmd}`;
+    }
+
+    // -------------------------------------------------------------------------
+    // 事件綁定
+    // -------------------------------------------------------------------------
+    function bindEvents() {
+      // 拖曳與選檔上傳
+      els.dropZone.addEventListener('click', () => els.fileInput.click());
+      els.fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleImageFile(file);
+        e.target.value = '';
+      });
+
+      els.dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        els.dropZone.classList.add('border-indigo-600', 'bg-indigo-50');
+      });
+      els.dropZone.addEventListener('dragleave', () => {
+        els.dropZone.classList.remove('border-indigo-600', 'bg-indigo-50');
+      });
+      els.dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        els.dropZone.classList.remove('border-indigo-600', 'bg-indigo-50');
+        const file = e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) handleImageFile(file);
+      });
+
+      // Ctrl+V 貼上圖片
+      window.addEventListener('paste', (e) => {
+        const items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+        for (const item of items) {
+          if (item.type.startsWith('image/')) {
+            const f = item.getAsFile();
+            if (f) handleImageFile(f);
+            break;
+          }
+        }
+      });
+
+      // 載入範例八格貼圖測試
+      els.btnLoadDemo.addEventListener('click', generateDemoStickerSheet);
+
+      // 背景色自動偵測、手動調色盤與原圖吸管
+      els.btnAutoDetectBg.addEventListener('click', () => {
+        autoSampleBackgroundColor();
+        processAllStickers(true);
+        showToast('已重新取樣角落背景色並套用全局去背');
+      });
+
+      els.inpBgColorPicker.addEventListener('input', (e) => {
+        state.bgColor = hexToRgb(e.target.value);
+        state.bgSourceLabel = '手動調色盤';
+        updateBgColorUI();
+        processAllStickers(true);
+      });
+
+      els.btnEyedropper.addEventListener('click', () => {
+        if (!state.sourceCanvas) {
+          showToast('請先匯入圖片後再使用吸色滴管', 'warning');
+          return;
+        }
+        state.eyedropperActive = !state.eyedropperActive;
+        updateEyedropperUI();
+      });
+
+      els.sourceOverlayCanvas.addEventListener('click', (e) => {
+        if (!state.eyedropperActive || !state.sourceCanvas) return;
+        const pos = getCanvasPointerPos(els.sourceOverlayCanvas, e);
+        const sx = Math.max(0, Math.min(state.sourceWidth - 1, Math.floor(pos.x)));
+        const sy = Math.max(0, Math.min(state.sourceHeight - 1, Math.floor(pos.y)));
+        const px = state.sourceCanvas.getContext('2d').getImageData(sx, sy, 1, 1).data;
+        state.bgColor = { r: px[0], g: px[1], b: px[2] };
+        state.bgSourceLabel = '原圖點擊吸取';
+        state.eyedropperActive = false;
+        updateEyedropperUI();
+        updateBgColorUI();
+        processAllStickers(true);
+        showToast(`已吸取背景色 ${rgbToHex(px[0], px[1], px[2])}`);
+      });
+
+      // 容許度、純白保護鎖、閾值、柔化鋸齒邊緣與重新套用按鈕
+      els.rngTolerance.addEventListener('input', (e) => {
+        state.tolerance = parseInt(e.target.value, 10);
+        els.valTolerance.textContent = state.tolerance;
+        processAllStickers(true);
+      });
+
+      els.chkWhiteShield.addEventListener('change', (e) => {
+        state.whiteShield = e.target.checked;
+        els.whiteThresholdWrap.classList.toggle('opacity-40', !state.whiteShield);
+        processAllStickers(true);
+      });
+
+      els.rngWhiteThreshold.addEventListener('input', (e) => {
+        state.whiteThreshold = parseInt(e.target.value, 10);
+        els.valWhiteThreshold.textContent = state.whiteThreshold;
+        processAllStickers(true);
+      });
+
+      els.chkFeatherEdge.addEventListener('change', (e) => {
+        state.featherEdge = e.target.checked;
+        processAllStickers(true);
+      });
+
+      document.querySelectorAll('input[name="removeMode"]').forEach(radio => {
+        radio.addEventListener('change', (e) => {
+          state.removeMode = e.target.value;
+          processAllStickers(true);
+        });
+      });
+
+      els.btnReapplyGlobal.addEventListener('click', () => {
+        processAllStickers(false);
+        showToast('已依目前參數重新套用全局去背與切格！');
+      });
+
+      // 安全留白與網格邊界微調
+      els.rngPadding.addEventListener('input', (e) => {
+        state.padding = Math.max(10, parseInt(e.target.value, 10));
+        els.valPadding.textContent = `${state.padding} px`;
+        for (let i = 0; i < TOTAL_CELLS; i++) updateStickerCardOutput(i);
+      });
+
+      els.rngTrim.addEventListener('input', (e) => {
+        state.outerTrim = parseInt(e.target.value, 10);
+        els.valTrim.textContent = `${state.outerTrim} px`;
+        processAllStickers(false);
+      });
+
+      els.rngOffsetX.addEventListener('input', (e) => {
+        state.offsetX = parseInt(e.target.value, 10);
+        els.valOffsetX.textContent = `${state.offsetX} px`;
+        processAllStickers(false);
+      });
+
+      els.rngOffsetY.addEventListener('input', (e) => {
+        state.offsetY = parseInt(e.target.value, 10);
+        els.valOffsetY.textContent = `${state.offsetY} px`;
+        processAllStickers(false);
+      });
+
+      els.btnResetGrid.addEventListener('click', () => {
+        state.padding = 12;
+        state.outerTrim = 0;
+        state.offsetX = 0;
+        state.offsetY = 0;
+        els.rngPadding.value = 12;
+        els.valPadding.textContent = '12 px';
+        els.rngTrim.value = 0;
+        els.valTrim.textContent = '0 px';
+        els.rngOffsetX.value = 0;
+        els.valOffsetX.textContent = '0 px';
+        els.rngOffsetY.value = 0;
+        els.valOffsetY.textContent = '0 px';
+        processAllStickers(false);
+        showToast('已重設安全留白 (12px) 與網格定位參數');
+      });
+
+      // 原圖預覽收合
+      els.btnToggleSourcePreview.addEventListener('click', () => {
+        state.sourceCollapsed = !state.sourceCollapsed;
+        els.sourcePreviewContainer.classList.toggle('hidden', state.sourceCollapsed);
+        els.toggleSourceText.textContent = state.sourceCollapsed ? '展開原圖' : '收合原圖';
+        els.toggleSourceIcon.style.transform = state.sourceCollapsed ? 'rotate(180deg)' : 'rotate(0deg)';
+      });
+
+      // 聊天室預覽底色切換
+      document.querySelectorAll('.preview-bg-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const bgClass = e.currentTarget.dataset.bg;
+          state.previewBgClass = bgClass;
+
+          document.querySelectorAll('.preview-bg-btn').forEach(b => {
+            b.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+            b.classList.add('text-slate-600');
+          });
+          e.currentTarget.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+          e.currentTarget.classList.remove('text-slate-600');
+
+          document.querySelectorAll('.preview-box').forEach(box => {
+            box.classList.remove('bg-checkerboard', 'bg-line-chat', 'bg-line-dark');
+            box.classList.add(bgClass);
+          });
+        });
+      });
+
+      // 下載 ZIP 與 4x2 透明總覽圖
+      els.btnDownloadZip.addEventListener('click', packageAndDownloadZip);
+      els.btnDownloadSheetPng.addEventListener('click', downloadTransparentSheetPng);
+
+      // Gemini 指令視窗
+      els.btnOpenPromptModal.addEventListener('click', () => {
+        els.txtPromptContent.value = buildFreeChatPromptText();
+        els.promptModal.classList.remove('hidden');
+        els.promptModal.classList.add('flex');
+      });
+      const closePrompt = () => {
+        els.promptModal.classList.add('hidden');
+        els.promptModal.classList.remove('flex');
+      };
+      els.btnClosePromptModal.addEventListener('click', closePrompt);
+      els.btnClosePromptModal2.addEventListener('click', closePrompt);
+      els.inpPromptCommand.addEventListener('input', () => {
+        els.txtPromptContent.value = buildFreeChatPromptText();
+      });
+      els.selPromptStyle.addEventListener('change', () => {
+        els.txtPromptContent.value = buildFreeChatPromptText();
+      });
+      els.btnCopyPrompt.addEventListener('click', () => {
+        copyTextSafe(els.txtPromptContent.value);
+        showToast('已複製 Gemini 免費版完整生圖指令！');
+      });
+
+      // 單格孔洞精修視窗事件
+      els.btnCloseTouchup.addEventListener('click', closeTouchupModal);
+      els.btnSaveTouchup.addEventListener('click', saveTouchupChanges);
+
+      document.querySelectorAll('.touchup-tool-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const tool = e.currentTarget.dataset.tool;
+          state.touchupTool = tool;
+          document.querySelectorAll('.touchup-tool-btn').forEach(b => {
+            b.className = 'touchup-tool-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+          });
+          e.currentTarget.className = 'touchup-tool-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition';
+          els.brushSizeWrap.classList.toggle('hidden', tool === 'wand');
+          els.brushSizeWrap.classList.toggle('flex', tool !== 'wand');
+        });
+      });
+
+      els.rngBrushSize.addEventListener('input', (e) => {
+        state.brushSize = parseInt(e.target.value, 10);
+        els.valBrushSize.textContent = `${state.brushSize}px`;
+      });
+
+      document.querySelectorAll('.tbg-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const bg = e.currentTarget.dataset.tbg;
+          els.touchupCanvasWrap.classList.remove('bg-line-chat', 'bg-checkerboard', 'bg-line-dark');
+          els.touchupCanvasWrap.classList.add(bg);
+        });
+      });
+
+      const onPointerDownTouchup = (e) => {
+        if (state.editingCellIndex < 0) return;
+        e.preventDefault();
+        const pos = getCanvasPointerPos(els.touchupCanvas, e);
+
+        if (state.touchupTool === 'wand') {
+          state.tempOps.push({ type: 'wand', x: pos.x, y: pos.y, tol: state.tolerance });
+          refreshTouchupModalCanvas();
+          showToast('已透過魔術棒清除點選孔洞（純白邊框已保護）', 'info');
+        } else {
+          state.isDrawingTouchup = true;
+          state.tempOps.push({
+            type: 'erase',
+            radius: state.brushSize,
+            points: [pos]
+          });
+          refreshTouchupModalCanvas();
+        }
+      };
+
+      const onPointerMoveTouchup = (e) => {
+        if (!state.isDrawingTouchup || state.editingCellIndex < 0) return;
+        e.preventDefault();
+        const lastOp = state.tempOps[state.tempOps.length - 1];
+        if (!lastOp || lastOp.type !== 'erase') return;
+        const pos = getCanvasPointerPos(els.touchupCanvas, e);
+        lastOp.points.push(pos);
+        refreshTouchupModalCanvas();
+      };
+
+      const onPointerUpTouchup = () => {
+        state.isDrawingTouchup = false;
+      };
+
+      els.touchupCanvas.addEventListener('mousedown', onPointerDownTouchup);
+      els.touchupCanvas.addEventListener('mousemove', onPointerMoveTouchup);
+      window.addEventListener('mouseup', onPointerUpTouchup);
+      els.touchupCanvas.addEventListener('touchstart', onPointerDownTouchup, { passive: false });
+      els.touchupCanvas.addEventListener('touchmove', onPointerMoveTouchup, { passive: false });
+      window.addEventListener('touchend', onPointerUpTouchup);
+
+      els.btnTouchupUndo.addEventListener('click', () => {
+        if (state.tempOps.length === 0) return;
+        state.tempOps.pop();
+        refreshTouchupModalCanvas();
+      });
+
+      els.btnTouchupReset.addEventListener('click', () => {
+        state.tempOps = [];
+        refreshTouchupModalCanvas();
+        showToast('已重置本張貼圖的所有手動精修步驟', 'info');
+      });
+    }
+
+    function updateEyedropperUI() {
+      els.eyedropperHintBadge.classList.toggle('hidden', !state.eyedropperActive);
+      els.sourceOverlayCanvas.classList.toggle('cursor-eyedropper', state.eyedropperActive);
+      els.eyedropperBtnLabel.textContent = state.eyedropperActive ? '取消吸取' : '吸取底色';
+      if (state.eyedropperActive && state.sourceCollapsed) {
+        els.btnToggleSourcePreview.click();
+      }
+    }
+
+    function handleImageFile(file) {
+      if (!file.type.startsWith('image/')) {
+        showToast('請上傳 PNG、JPG 或 WebP 格式的圖片檔案', 'warning');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => loadImageElement(img);
+        img.onerror = () => showToast('圖片載入失敗，請確認檔案是否完整', 'warning');
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // 初始化啟動
+    window.addEventListener('DOMContentLoaded', () => {
+      initStickerCardsDOM();
+      bindEvents();
+      lucide.createIcons();
+      generateDemoStickerSheet();
+    });
+  </script>
+</body>
+</html>
